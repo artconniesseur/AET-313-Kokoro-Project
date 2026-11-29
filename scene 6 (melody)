@@ -1,0 +1,50 @@
+
+#include "pitches.h"
+#include <Servo.h>
+
+// notes in the melody:
+int melody[] = {
+  0, NOTE_B4, NOTE_B4, NOTE_B4, NOTE_B4, NOTE_B5, NOTE_B5, NOTE_B5, NOTE_B5, NOTE_A4, NOTE_A4, NOTE_A4, NOTE_A4, NOTE_A5, NOTE_A5, NOTE_A5, NOTE_A5
+};
+
+// note durations: 4 = quarter note, 8 = eighth note, etc.:
+int noteDurations[] = {
+  8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4
+};
+
+const int noteDance = 4;
+Servo servo_02;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(noteDance, INPUT);
+  servo_02.attach(2); 
+  }
+
+
+void loop() {
+  if (digitalRead(4) == HIGH){
+    //sing
+    for (int thisNote = 0; thisNote < 17; thisNote++) {
+     int noteDuration = 1250 / noteDurations[thisNote];
+     tone(3, melody[thisNote], noteDuration);
+     int pauseBetweenNotes = noteDuration * 1.30;
+     delay(pauseBetweenNotes);
+    // stop the tone playing:
+    noTone(3);
+   }
+
+   //dance
+    for (int i = 0; i < 3; i++) {
+    servo_02.write(180); //turn 90 degrees
+    delay(750);
+    servo_02.write(0); //turn 90 degrees
+    delay(750);
+    }
+  } else {
+    noTone(3); 
+    servo_02.write(0); //reset servo
+  }
+
+  
+}
