@@ -1,0 +1,122 @@
+#include "pitches.h"
+#include <Servo.h>
+
+//melody "arigatou, arigatou"
+int melody[] = {
+  0, NOTE_B4, NOTE_B4, NOTE_B4, NOTE_B4, NOTE_B5, NOTE_B5, NOTE_B5, NOTE_B5, NOTE_A4, NOTE_A4, NOTE_A4, NOTE_A4, NOTE_A5, NOTE_A5, NOTE_A5, NOTE_A5
+};
+int noteDurations[] = {
+  8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4
+};
+
+//assign inputs and outputs to digital pins, in order by scenes
+const int spinWheel = 3; 
+const int ledPin_01 = 2; 
+
+const int endPath = 5;
+Servo servo_01;
+
+const int robotBow = 12;
+const int ledPin_02 = 13;
+const int ledPin_03 = 13;
+
+const int kokoroHeart = 9;
+Servo servo_02;
+
+const int noteDance = 8;
+Servo servo_03;
+
+const int robotGrave = A0; 
+Servo servo_04;
+
+/////////////////////////////////////////////////////////////////////////////////////////
+
+void setup() {
+  //scene 1: wheel input, yellow led pin output
+  pinMode(spinWheel, INPUT);
+  pinMode(ledPin_01, OUTPUT);
+  //scene 2: path input, servo output
+  pinMode(endPath, INPUT);
+  servo_01.attach(4);
+  //scene 3: ribbon/bow input, white led pins output
+  pinMode(robotBow, INPUT);
+  pinMode(ledPin_02, OUTPUT);
+  pinMode(ledPin_03, OUTPUT);
+  //scene 4: no code
+  //scene 5: kokoro input, servo output
+  pinMode(kokoroHeart, INPUT);
+  servo_02.attach(10);
+  //scene 6: music notes input, servo output (and piezo, but not listed here)
+  pinMode(noteDance, INPUT);
+  servo_03.attach(6); 
+  //scene 7: grave input, servo output
+  pinMode(robotGrave, INPUT);
+  servo_04.attach(A3);
+  }
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+void loop() {
+  //check if scene 1 circuit connects: wheel is turned to correct thought
+  if (digitalRead(3) == HIGH){
+    digitalWrite(ledPin_01, HIGH); //turn LED pin on
+  } else {
+    digitalWrite(ledPin_01, LOW); //turn LED pin off
+  }
+
+  //check if scene 2 circuit connects: scientist reaches end of path
+  if (digitalRead(5) == HIGH){ 
+    servo_01.write(180); //turn 90 degrees
+  } else {
+    servo_01.write(0); //turn back said degrees or stay at 0 (reset)
+  }
+
+  //check if scene 3 circuit connects
+  if (digitalRead(12) == HIGH){
+    digitalWrite(13, HIGH); //turn LED pin on 
+  } else {
+    digitalWrite(13, LOW); //turn LED pin off
+  }
+
+  //scene 4 no code
+  
+  //check if scene 5 circuit connects; 
+  if (digitalRead(9) == HIGH){ 
+    servo_02.write(180); //turn 180 degrees
+  } else {
+    servo_02.write(0); //turn back said degrees or stay at 0 (reset)
+  }
+
+  //check if scene 6 circuit connects; notes are plugged in
+  if (digitalRead(8) == HIGH){
+    //sing
+    for (int thisNote = 0; thisNote < 17; thisNote++) {
+     int noteDuration = 1250 / noteDurations[thisNote];
+     tone(7, melody[thisNote], noteDuration);
+     int pauseBetweenNotes = noteDuration * 1.30;
+     delay(pauseBetweenNotes);
+    // stop the tone playing:
+    noTone(7);
+   }
+   //dance
+    for (int i = 0; i < 3; i++) {
+    servo_03.write(180); //turn 90 degrees
+    delay(750);
+    servo_03.write(0); //turn 90 degrees
+    delay(750);
+    }
+
+  } else {
+    noTone(7); 
+    servo_03.write(0); //reset servo
+  }
+
+  //check if scene 7 circuit connects; 
+  if (digitalRead(A0) == HIGH){ 
+    servo_04.write(180); //turn 180 degrees
+  } else {
+    servo_04.write(0); //turn back said degrees or stay at 0 (reset)
+  }
+
+  
+}
